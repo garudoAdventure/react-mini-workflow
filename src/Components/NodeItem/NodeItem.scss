@@ -1,0 +1,24 @@
+.node-item {
+  width: 100%;
+  padding: 10px;
+
+  border: none;
+  border-radius: 6px;
+
+  background-color: #45455c;
+  color: #ffffff;
+
+  font-size: 14px;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background-color: #393153;
+  }
+
+  &.selected {
+    border-color: #8b7cf6;
+    background-color: #393153;
+  }
+}

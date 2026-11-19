@@ -1,122 +1,213 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
+import Canvas from './Components/Canvas/Canvas';
+import Sidebar from './Components/Sidebar/Sidebar';
+import Toolbar from './Components/Toolbar/Toolbar';
+import NodeConfigPanel from './Components/NodeConfigPanel/NodeConfigPanel';
+import { useCallback, useMemo, useState } from 'react';
+
+type WorkflowNode = {
+  id: string;
+  type: 'START' | 'API_REQUEST' | 'CONDITION' | 'NOTIFICATION' | 'ANY';
+  name: string;
+  description: string;
+  method: string;
+  config: {
+    url: string;
+    headers: {
+      contentType: string;
+      authorization: string;
+    };
+  }
+};
+
+type WorkflowNodeUpdates = {
+  name?: string;
+  description?: string;
+  method?: string;
+  config?: {
+    url?: string;
+    headers?: {
+      contentType?: string;
+      authorization?: string;
+    };
+  }
+};
+
+type WorkflowState = {
+  nodesById: Record<string, WorkflowNode>;
+  nodeIds: string[];
+};
+
+const initWorkFlow: WorkflowState = {
+  nodesById: {
+    '1': {
+      id: '1',
+      type: 'START',
+      name: 'Start',
+      description: 'Workflow entry point',
+      method: 'GET',
+      config: {
+        url: '',
+        headers: {
+          contentType: 'application/json',
+          authorization: '',
+        },
+      },
+    },
+    '2': {
+      id: '2',
+      type: 'API_REQUEST',
+      name: 'API Request',
+      description: 'Fetch user data',
+      method: 'GET',
+      config: {
+        url: 'https://api.example.com/users',
+        headers: {
+          contentType: 'application/json',
+          authorization: 'Bearer token',
+        },
+      },
+    },
+    '3': {
+      id: '3',
+      type: 'CONDITION',
+      name: 'Condition',
+      description: 'Check condition',
+      method: 'GET',
+      config: {
+        url: 'https://api.example.com/users',
+        headers: {
+          contentType: 'application/json',
+          authorization: 'Bearer token',
+        },
+      },
+    },
+    '4': {
+      id: '4',
+      type: 'NOTIFICATION',
+      name: 'Notification',
+      description: 'Send notification',
+      method: 'GET',
+      config: {
+        url: 'https://api.example.com/users',
+        headers: {
+          contentType: 'application/json',
+          authorization: 'Bearer token',
+        },
+      },
+    }
+  },
+  nodeIds: ['1', '2', '3', '4']
+};
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [workflow, setWorkflow] = useState<WorkflowState>(initWorkFlow);
+  const handleAddNode = () => {
+    const newNode: WorkflowNode = {
+      id: crypto.randomUUID(),
+      type: 'ANY',
+      name: 'New Node',
+      description: '',
+      method: 'GET',
+      config: {
+        url: 'https://api.example.com/users',
+        headers: {
+          contentType: 'application/json',
+          authorization: 'Bearer token',
+        },
+      },
+    };
+    setWorkflow(prev => ({
+      ...prev,
+      nodesById: {
+        ...prev.nodesById,
+        [newNode.id]: newNode
+      },
+      nodeIds: [
+        ...prev.nodeIds,
+        newNode.id
+      ]
+    }))
+  }
+
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const selectedNode = selectedNodeId ? workflow.nodesById[selectedNodeId] ?? null : null;
+  const handleNodeSelect = useCallback((id: string) => {
+    setSelectedNodeId(id);
+  }, []);
+
+  const handleNodeUpdate = (updates: WorkflowNodeUpdates) => {
+    if (!selectedNodeId) return;
+
+    setWorkflow(prev => {
+      const node = prev.nodesById[selectedNodeId];
+      if (!node) return prev;
+
+      return {
+        ...prev,
+        nodesById: {
+          ...prev.nodesById,
+          [selectedNodeId]: {
+            ...node,
+            ...updates,
+
+            config: !updates.config ? node.config : {
+              ...node.config,
+              ...updates.config,
+              headers: !updates.config.headers ? node.config.headers : {
+                ...node.config.headers,
+                ...updates.config?.headers
+              }
+            }
+          }
+        },
+      }
+    });
+  };
+
+  const handleNodeDelete = (id: string) => {
+    setWorkflow(prev => {
+      const nodeById = { ...prev.nodesById };
+      delete nodeById[id];
+
+      return {
+        ...prev,
+        ...nodeById,
+        nodeIds: prev.nodeIds.filter(nodeId => nodeId !== id)
+      }
+    });
+
+    if (selectedNodeId === id) {
+      setSelectedNodeId(null);
+    }
+  };
+
+  const nodeCount = useMemo(() => {
+    return workflow.nodeIds.length;
+  }, [workflow]);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className='app'>
+      <Sidebar
+        nodesById={workflow.nodesById}
+        nodeIds={workflow.nodeIds}
+        selectedNode = { selectedNode }
+        onNodeSelect = { handleNodeSelect }
+        onAddNode={ handleAddNode }
+        onNodeDelete={ handleNodeDelete }
+      />
+      <main className="main">
+        <Toolbar nodeCount={nodeCount} />
+        <div className="main-content">
+          <Canvas />
+          <NodeConfigPanel
+            selectedNode = { selectedNode }
+            onNodeUpdate = { handleNodeUpdate }
+          />
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </main>
+    </div>
+  );
 }
 
 export default App

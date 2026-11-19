@@ -1,0 +1,47 @@
+.toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 64px;
+  padding: 0 24px;
+  box-sizing: border-box;
+
+  background: #1e1e2e;
+  border-bottom: 1px solid #343447;
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #e2e2ef;
+  }
+
+  button {
+    padding: 8px 14px;
+    border: 1px solid #55516f;
+    border-radius: 6px;
+
+    background: #34304d;
+    color: #d8ccff;
+
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      background: #484064;
+      border-color: #8b7ac7;
+    }
+
+    &:active {
+      background: #29253d;
+    }
+  }
+}
