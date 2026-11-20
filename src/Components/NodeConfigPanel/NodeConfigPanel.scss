@@ -3,85 +3,69 @@
   width: 280px;
   min-width: 280px;
   height: 100%;
-  padding: 24px 20px;
-
-  display: flex;
-  flex-direction: column;
-
+  padding: 24px;
+  box-sizing: border-box;
   overflow-y: auto;
 
   background: #1e1e2e;
-  border-left: 1px solid #35354a;
-
-  color: #e2e2ef;
+  color: #cdd6f4;
 
   h2 {
     margin: 0 0 24px;
-    color: #e2e2ef;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 600;
   }
 
-  p {
-    margin: 0;
-    color: #85859b;
-    font-size: 14px;
-    line-height: 1.6;
+  h3 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  &.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #7f849c;
   }
 
   .form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
-
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 
     label {
-      color: #c4c4d8;
       font-size: 13px;
       font-weight: 600;
+      color: #a6adc8;
     }
 
     input,
     textarea,
     select {
-      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
       padding: 10px 12px;
 
-      color: #e2e2ef;
-      background: #29293b;
-
-      border: 1px solid #41415a;
+      border: 1px solid #45475a;
       border-radius: 6px;
+      outline: none;
+
+      background: #313244;
+      color: #cdd6f4;
 
       font-family: inherit;
-      font-size: 13px;
-      line-height: 1.5;
-
-      outline: none;
+      font-size: 14px;
 
       transition:
         border-color 0.2s ease,
-        background-color 0.2s ease,
         box-shadow 0.2s ease;
 
-      &:hover {
-        border-color: #62627e;
-      }
-
       &:focus {
-        background: #303047;
-        border-color: #9b8afb;
-        box-shadow: 0 0 0 2px rgba(155, 138, 251, 0.12);
-      }
-
-      &::placeholder {
-        color: #77778e;
-      }
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+        border-color: #89b4fa;
+        box-shadow: 0 0 0 2px rgba(137, 180, 250, 0.15);
       }
     }
 
@@ -92,29 +76,112 @@
 
     select {
       cursor: pointer;
+    }
+  }
 
-      option {
-        color: #e2e2ef;
-        background: #29293b;
+  .request-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0;
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+
+      transition:
+        background 0.2s ease,
+        opacity 0.2s ease;
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+
+    .test-button {
+      background: #89b4fa;
+      color: #1e1e2e;
+
+      &:hover:not(:disabled) {
+        background: #b4befe;
+      }
+    }
+
+    .cancel-button {
+      background: #f38ba8;
+      color: #1e1e2e;
+
+      &:hover:not(:disabled) {
+        background: #eba0ac;
+      }
+    }
+
+    .reset-button {
+      background: #45475a;
+      color: #cdd6f4;
+
+      &:hover:not(:disabled) {
+        background: #585b70;
       }
     }
   }
 
-  // Scrollbar
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
+  .api-response {
+    margin-top: 28px;
+    padding: 18px;
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
+    border: 1px solid #45475a;
+    border-radius: 8px;
 
-  &::-webkit-scrollbar-thumb {
-    background: #41415a;
-    border-radius: 6px;
+    background: #181825;
 
-    &:hover {
-      background: #62627e;
+    p {
+      margin: 8px 0;
+      font-size: 13px;
+      color: #a6adc8;
+    }
+
+    .status-loading {
+      color: #f9e2af;
+    }
+
+    .response-error {
+      margin-top: 12px;
+
+      strong {
+        font-size: 13px;
+        color: #f38ba8;
+      }
+
+      p {
+        color: #f38ba8;
+        overflow-wrap: anywhere;
+      }
+    }
+
+    pre {
+      min-height: 80px;
+      max-height: 300px;
+      overflow: auto;
+
+      margin: 14px 0 0;
+      padding: 14px;
+
+      border-radius: 6px;
+      background: #11111b;
+
+      color: #a6e3a1;
+      font-size: 12px;
+      line-height: 1.6;
+
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   }
 }

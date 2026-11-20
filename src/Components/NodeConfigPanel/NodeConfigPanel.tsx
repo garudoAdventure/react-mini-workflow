@@ -1,32 +1,7 @@
-import { useEffect, useState } from 'react';
 import './NodeConfigPanel.scss';
-
-type WorkflowNode = {
-  id: string;
-  name: string;
-  description: string;
-  method: string;
-  config: {
-    url: string;
-    headers: {
-      contentType: string;
-      authorization: string;
-    };
-  }
-};
-
-type WorkflowNodeUpdates = {
-  name?: string;
-  description?: string;
-  method?: string;
-  config?: {
-    url?: string;
-    headers?: {
-      contentType?: string;
-      authorization?: string;
-    };
-  }
-};
+import { useApiRequest } from '../../hooks/useApiRequest';
+import type { HttpMethod, WorkflowNode, WorkflowNodeUpdates } from '../../types/workflow';
+import { useEffect } from 'react';
 
 type NodeConfigPanelProps = {
   selectedNode: WorkflowNode | null;
@@ -34,67 +9,21 @@ type NodeConfigPanelProps = {
 }
 
 function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
-  const [res, setRes] = useState<unknown>();
-  const [loading, setLoading] = useState<boolean>(false);
-  const [err, setErr] = useState<string | null>(null);
+  const { data, loading, error, execute, cancel, reset } = useApiRequest();
+  const handleRequest = () => {
+    if (!selectedNode) return;
 
-  const url = selectedNode?.config.url;
-  const method = selectedNode?.method;
-  const contentType = selectedNode?.config.headers.contentType;
-  const authorization = selectedNode?.config.headers.authorization;
+    execute({
+      url: selectedNode.config.url,
+      method: selectedNode.method,
+      contentType: selectedNode.config.headers.contentType,
+      authorization: selectedNode.config.headers.authorization
+    });
+  }
 
   useEffect(() => {
-    if (!url || !method || contentType === undefined || authorization === undefined) {
-      setRes(null);
-      setLoading(false);
-      setErr(null);
-      return;
-    }
-
-    const controller = new AbortController();
-    
-    const fetchData = async() => {
-      setLoading(true);
-      setRes(null);
-      setErr(null);
-
-      try {
-        const res = await fetch(url, {
-          method,
-          headers: {
-            'Content-Type': contentType,
-            Authorization: authorization
-          },
-          signal: controller.signal
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP Error: ${res.status}`);
-        }
-
-        const data = await res.json();
-        setRes(data);
-
-      } catch(err) {
-        if (err instanceof Error && err.name === 'AbortError') {
-          return;
-        }
-        setErr(err instanceof Error ? err.message : 'Unknown error');
-
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchData();
-
-    return () => {
-      controller.abort();
-    }
-
-  }, [url, method, contentType, authorization]);
+    reset();
+  }, [selectedNode?.id, reset]);
 
   if (!selectedNode) {
     return (
@@ -129,7 +58,7 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
         <label>Method</label>
           <select
             value={ selectedNode.method }
-            onChange={ (e) => onNodeUpdate({method: e.target.value}) }
+            onChange={ (e) => onNodeUpdate({method: e.target.value as HttpMethod}) }
           >
             <option value="GET">GET</option>
             <option value="POST">POST</option>
@@ -185,10 +114,30 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
           placeholder="Bearer token"
         />
       </div>
+      
+      <div className="request-actions">
+        <button
+          onClick={handleRequest}
+          disabled={loading || !selectedNode?.config.url}
+        >
+          {loading ? 'Sending...' : 'Test Request'}
+        </button>
+
+        <button onClick={cancel} disabled={!loading}>
+          Cancel Request
+        </button>
+
+        <button onClick={reset}>
+          Reset
+        </button>
+      </div>
+      
       <div className="api-response">
         <p>Loading: { loading ? 'Yes' : 'No' }</p>
-        <p>Error: { err ?? 'None' }</p>
-        <pre>{ JSON.stringify(res, null, 2) }</pre>
+        <p>Error: { error ?? 'None' }</p>
+        <pre>{data !== null
+          ? JSON.stringify(data, null, 2)
+          : 'No response yet.'}</pre>
       </div>
     </section>
   );

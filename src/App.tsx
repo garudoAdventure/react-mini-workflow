@@ -4,34 +4,7 @@ import Sidebar from './Components/Sidebar/Sidebar';
 import Toolbar from './Components/Toolbar/Toolbar';
 import NodeConfigPanel from './Components/NodeConfigPanel/NodeConfigPanel';
 import { useCallback, useMemo, useState } from 'react';
-
-type WorkflowNode = {
-  id: string;
-  type: 'START' | 'API_REQUEST' | 'CONDITION' | 'NOTIFICATION' | 'ANY';
-  name: string;
-  description: string;
-  method: string;
-  config: {
-    url: string;
-    headers: {
-      contentType: string;
-      authorization: string;
-    };
-  }
-};
-
-type WorkflowNodeUpdates = {
-  name?: string;
-  description?: string;
-  method?: string;
-  config?: {
-    url?: string;
-    headers?: {
-      contentType?: string;
-      authorization?: string;
-    };
-  }
-};
+import type { WorkflowNode, WorkflowNodeUpdates } from './types/workflow';
 
 type WorkflowState = {
   nodesById: Record<string, WorkflowNode>;
@@ -42,7 +15,6 @@ const initWorkFlow: WorkflowState = {
   nodesById: {
     '1': {
       id: '1',
-      type: 'START',
       name: 'Start',
       description: 'Workflow entry point',
       method: 'GET',
@@ -56,7 +28,6 @@ const initWorkFlow: WorkflowState = {
     },
     '2': {
       id: '2',
-      type: 'API_REQUEST',
       name: 'API Request',
       description: 'Fetch user data',
       method: 'GET',
@@ -70,7 +41,6 @@ const initWorkFlow: WorkflowState = {
     },
     '3': {
       id: '3',
-      type: 'CONDITION',
       name: 'Condition',
       description: 'Check condition',
       method: 'GET',
@@ -84,7 +54,6 @@ const initWorkFlow: WorkflowState = {
     },
     '4': {
       id: '4',
-      type: 'NOTIFICATION',
       name: 'Notification',
       description: 'Send notification',
       method: 'GET',
@@ -105,7 +74,6 @@ function App() {
   const handleAddNode = () => {
     const newNode: WorkflowNode = {
       id: crypto.randomUUID(),
-      type: 'ANY',
       name: 'New Node',
       description: '',
       method: 'GET',

@@ -1,19 +1,6 @@
 import './Sidebar.scss';
 import NodeItem from '../NodeItem/NodeItem';
-
-type WorkflowNode = {
-  id: string;
-  name: string;
-  description: string;
-  method: string;
-  config: {
-    url: string;
-    headers: {
-      contentType: string;
-      authorization: string;
-    };
-  }
-};
+import type { WorkflowNode } from '../../types/workflow';
 
 interface SidebarProps {
   nodesById: Record<string, WorkflowNode>;
