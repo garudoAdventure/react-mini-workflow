@@ -1,25 +1,26 @@
 import './Sidebar.scss';
 import NodeItem from '../NodeItem/NodeItem';
 import type { WorkflowNode } from '../../types/workflow';
+import { useWorkflowData, useWorkflowActions } from '../../hooks/useWorkflow';
 
 interface SidebarProps {
-  nodesById: Record<string, WorkflowNode>;
-  nodeIds: string[];
   selectedNode: WorkflowNode | null;
   onNodeSelect: (id: string) => void;
-  onAddNode: () => void;
   onNodeDelete: (id: string) => void;
 }
 
-function Sidebar({nodesById, nodeIds, selectedNode, onNodeSelect, onAddNode, onNodeDelete } : SidebarProps) {
+function Sidebar({selectedNode, onNodeSelect, onNodeDelete } : SidebarProps) {  
+  const workflow = useWorkflowData();
+  const { addNode } = useWorkflowActions();
+  
   return (
     <aside className="sidebar">
       <h2>Workflow Editor</h2>
       <div className="node-list">
         <h3>Nodes</h3>
 
-        { nodeIds.map((id) => {
-          const node = nodesById[id];
+        { workflow.nodeIds.map((id) => {
+          const node = workflow.nodesById[id];
           
           return (
             <div className="node-item-wrapper" key={ node.id }>
@@ -53,7 +54,7 @@ function Sidebar({nodesById, nodeIds, selectedNode, onNodeSelect, onAddNode, onN
             </div>
           )
         }) }
-        <button onClick={onAddNode}>
+        <button onClick={addNode}>
           + Add Node
         </button>
 

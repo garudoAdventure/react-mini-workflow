@@ -1,15 +1,17 @@
 import './NodeConfigPanel.scss';
 import { useApiRequest } from '../../hooks/useApiRequest';
 import type { HttpMethod, WorkflowNode, WorkflowNodeUpdates } from '../../types/workflow';
-import { useEffect } from 'react';
+import { memo, useEffect } from 'react';
+import { useWorkflowActions } from '../../hooks/useWorkflow';
 
 type NodeConfigPanelProps = {
   selectedNode: WorkflowNode | null;
-  onNodeUpdate: (updates: WorkflowNodeUpdates) => void;
 }
 
-function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
+function NodeConfigPanel({ selectedNode }: NodeConfigPanelProps) {
   const { data, loading, error, execute, cancel, reset } = useApiRequest();
+  const { updateNode } = useWorkflowActions();
+
   const handleRequest = () => {
     if (!selectedNode) return;
 
@@ -20,6 +22,12 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
       authorization: selectedNode.config.headers.authorization
     });
   }
+
+  const handleNodeUpdate = (updates: WorkflowNodeUpdates) => {
+    if (!selectedNode) return;
+
+    updateNode(selectedNode.id, updates);
+  };
 
   useEffect(() => {
     reset();
@@ -42,7 +50,7 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
         <input
           type="text"
           value={ selectedNode.name }
-          onChange={ (e) => onNodeUpdate({name: e.target.value}) }
+          onChange={ (e) => handleNodeUpdate({name: e.target.value}) }
         />
       </div>
 
@@ -50,7 +58,7 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
         <label>Description</label>
           <textarea
             value={ selectedNode.description }
-            onChange={ (e) => onNodeUpdate({description: e.target.value}) }
+            onChange={ (e) => handleNodeUpdate({description: e.target.value}) }
           />
       </div>
 
@@ -58,7 +66,7 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
         <label>Method</label>
           <select
             value={ selectedNode.method }
-            onChange={ (e) => onNodeUpdate({method: e.target.value as HttpMethod}) }
+            onChange={ (e) => handleNodeUpdate({method: e.target.value as HttpMethod}) }
           >
             <option value="GET">GET</option>
             <option value="POST">POST</option>
@@ -72,7 +80,7 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
         <input
           type="text"
           value={selectedNode.config.url}
-          onChange={(e) => {onNodeUpdate({
+          onChange={(e) => {handleNodeUpdate({
             config: {
               url: e.target.value
             }
@@ -85,7 +93,7 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
         <label>Content Type</label>
         <select
           value={selectedNode.config.headers.contentType}
-          onChange={(e) => onNodeUpdate({
+          onChange={(e) => handleNodeUpdate({
             config: {
               headers: {
                 contentType: e.target.value
@@ -104,7 +112,7 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
         <input
           type="text"
           value={selectedNode.config.headers.authorization}
-          onChange={(e) => {onNodeUpdate({
+          onChange={(e) => {handleNodeUpdate({
             config: {
               headers: {
                 authorization: e.target.value
@@ -143,4 +151,4 @@ function NodeConfigPanel({ selectedNode, onNodeUpdate }: NodeConfigPanelProps) {
   );
 }
 
-export default NodeConfigPanel;
+export default memo(NodeConfigPanel);
