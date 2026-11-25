@@ -1,10 +1,22 @@
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
+export type Position = {
+  x: number;
+  y: number;
+};
+
+export type WorkflowEdge = {
+  id: string;
+  source: string;
+  target: string;
+};
+
 export type WorkflowNode = {
   id: string;
   name: string;
   description: string;
   method: HttpMethod;
+  position: Position;
   config: {
     url: string;
     headers: {
@@ -18,6 +30,7 @@ export type WorkflowNodeUpdates = {
   name?: string;
   description?: string;
   method?: HttpMethod;
+  position?: Position;
   config?: {
     url?: string;
     headers?: {

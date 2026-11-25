@@ -13,6 +13,7 @@ const initWorkFlow: WorkflowState = {
       name: 'Start',
       description: 'Workflow entry point',
       method: 'GET',
+      position: { x: 100, y: 100 },
       config: {
         url: '',
         headers: {
@@ -26,6 +27,7 @@ const initWorkFlow: WorkflowState = {
       name: 'API Request',
       description: 'Fetch user data',
       method: 'GET',
+      position: { x: 400, y: 100 },
       config: {
         url: 'https://api.example.com/users',
         headers: {
@@ -39,6 +41,7 @@ const initWorkFlow: WorkflowState = {
       name: 'Condition',
       description: 'Check condition',
       method: 'GET',
+      position: { x: 700, y: 100 },
       config: {
         url: 'https://api.example.com/users',
         headers: {
@@ -52,6 +55,7 @@ const initWorkFlow: WorkflowState = {
       name: 'Notification',
       description: 'Send notification',
       method: 'GET',
+      position: { x: 1000, y: 100 },
       config: {
         url: 'https://api.example.com/users',
         headers: {
@@ -61,7 +65,8 @@ const initWorkFlow: WorkflowState = {
       },
     }
   },
-  nodeIds: ['1', '2', '3', '4']
+  nodeIds: ['1', '2', '3', '4'],
+  edges: []
 };
 
 export function WorkflowProvider({children}: WorkflowProviderProps) {
@@ -73,6 +78,7 @@ export function WorkflowProvider({children}: WorkflowProviderProps) {
       name: 'New Node',
       description: '',
       method: 'GET',
+      position: { x: 100, y: 300 },
       config: {
         url: 'https://api.example.com/users',
         headers: {
@@ -126,14 +132,41 @@ export function WorkflowProvider({children}: WorkflowProviderProps) {
       return {
         ...prev,
         nodesById,
-        nodeIds: prev.nodeIds.filter(nodeId => nodeId !== id)
+        nodeIds: prev.nodeIds.filter(nodeId => nodeId !== id),
+        edges: prev.edges.filter(edge => edge.source !== id && edge.target !== id)
       }
     });
   }, []);
 
+  const addEdge = useCallback((source: string, target: string) => {
+    setWorkflow(prev => {
+      if (!prev.nodesById[source] || !prev.nodesById[target] || source === target) return prev;
+
+      const alreadyExist = prev.edges.some(edge => edge.source === source && edge.target === target);
+      if (alreadyExist) return prev;
+
+      const newEdge = {
+        id: crypto.randomUUID(),
+        source,
+        target
+      };
+      return {
+        ...prev,
+        edges: [...prev.edges, newEdge]
+      }
+    });
+  }, []);
+
+  const deleteEdge = useCallback((id: string) => {
+    setWorkflow(prev => ({
+      ...prev,
+      edges: prev.edges.filter(edge => edge.id !== id)
+    }));
+  }, []);
+
   const actionsValue = useMemo(() => ({
-    addNode, updateNode, deleteNode
-  }), [addNode, updateNode, deleteNode])
+    addNode, updateNode, deleteNode, addEdge, deleteEdge
+  }), [addNode, updateNode, deleteNode, addEdge, deleteEdge])
 
   return (
     <WorkflowDataContext.Provider value={workflow}>

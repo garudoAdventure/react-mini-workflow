@@ -20,7 +20,7 @@ function App() {
   }, [deleteNode, selectedNodeId]);
   
   const selectedNode = selectedNodeId ? workflow.nodesById[selectedNodeId] ?? null : null;
-  const handleNodeSelect = useCallback((id: string) => {
+  const handleNodeSelect = useCallback((id: string | null) => {
     setSelectedNodeId(id);
   }, []);
 
@@ -36,7 +36,10 @@ function App() {
       <main className="main">
         <Toolbar nodeCount={nodeCount} />
         <div className="main-content">
-          <Canvas />
+          <Canvas
+            selectedNodeId={selectedNodeId}
+            onNodeSelect={handleNodeSelect}
+          />
           <NodeConfigPanel
             selectedNode = { selectedNode }
           />
