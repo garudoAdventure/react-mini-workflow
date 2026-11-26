@@ -3,12 +3,12 @@ import Canvas from './Components/Canvas/Canvas';
 import Sidebar from './Components/Sidebar/Sidebar';
 import Toolbar from './Components/Toolbar/Toolbar';
 import NodeConfigPanel from './Components/NodeConfigPanel/NodeConfigPanel';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useWorkflowActions, useWorkflowData } from './hooks/useWorkflow';
 
 function App() {
   const workflow = useWorkflowData();
-  const { deleteNode } = useWorkflowActions();
+  const { deleteNode, undo, redo } = useWorkflowActions();
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const handleNodeDelete = useCallback((id: string) => {
@@ -25,6 +25,47 @@ function App() {
   }, []);
 
   const nodeCount = workflow.nodeIds.length;
+
+  useEffect(() => {
+    const handleKeydown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable
+      ) {
+        return;
+      }
+
+      const isMac = navigator.platform.toUpperCase().includes('MAC');
+      const modifierKey = isMac ? event.metaKey : event.ctrlKey;
+
+      if (!modifierKey || event.key.toLowerCase() !== 'z') {
+        if (modifierKey && event.key.toLowerCase() === 'y') {
+          event.preventDefault();
+          redo();
+        }
+        return;
+      }
+
+      event.preventDefault();
+
+      if (event.shiftKey) {
+        redo();
+      } else {
+        undo();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeydown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeydown);
+    }
+
+  }, [undo, redo]);
 
   return (
     <div className='app'>

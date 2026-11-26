@@ -19,6 +19,21 @@
     color: #e2e2ef;
   }
 
+  .history-actions {
+    display: flex;
+    gap: 8px;
+
+    button {
+      padding: 6px 14px;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+
   button {
     padding: 8px 14px;
     border: 1px solid #55516f;

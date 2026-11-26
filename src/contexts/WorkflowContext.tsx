@@ -13,6 +13,10 @@ type WorkflowActions = {
   deleteNode: (id: string) => void;
   addEdge: (src: string, target: string) => void;
   deleteEdge: (id: string) => void;
+  undo: () => void;
+  redo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 export const WorkflowDataContext = createContext<WorkflowState | null>(null);
