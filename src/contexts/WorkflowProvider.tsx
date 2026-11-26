@@ -267,9 +267,13 @@ export function WorkflowProvider({children}: WorkflowProviderProps) {
     }));
   }, [commit]);
 
+  const importWorkflow = useCallback((workflow: WorkflowState) => {
+    commit(() => workflow);
+  }, [commit]);
+
   const actionsValue = useMemo(() => ({
-    addNode, updateNode, deleteNode, addEdge, deleteEdge, undo, redo, canUndo, canRedo
-  }), [addNode, updateNode, deleteNode, addEdge, deleteEdge, undo, redo, canUndo, canRedo])
+    addNode, updateNode, deleteNode, addEdge, deleteEdge, undo, redo, canUndo, canRedo, importWorkflow
+  }), [addNode, updateNode, deleteNode, addEdge, deleteEdge, undo, redo, canUndo, canRedo, importWorkflow])
 
   return (
     <WorkflowDataContext.Provider value={history.present}>

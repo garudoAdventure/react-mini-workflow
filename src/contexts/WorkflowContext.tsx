@@ -17,6 +17,7 @@ type WorkflowActions = {
   redo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  importWorkflow: (workflow: WorkflowState) => void;
 }
 
 export const WorkflowDataContext = createContext<WorkflowState | null>(null);

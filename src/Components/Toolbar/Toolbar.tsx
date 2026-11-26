@@ -5,9 +5,11 @@ import { memo, useState } from 'react';
 
 type ToolBarProps = {
   nodeCount: number;
+  onExport: () => void;
+  onImport: (file: File) => void;
 }
 
-function Toolbar({ nodeCount } : ToolBarProps) {
+function Toolbar({ nodeCount, onExport, onImport } : ToolBarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { undo, redo, canUndo, canRedo } = useWorkflowActions();
 
@@ -33,6 +35,22 @@ function Toolbar({ nodeCount } : ToolBarProps) {
         >
           Redo
         </button>
+
+        <button onClick={onExport}>
+          Export JSON
+        </button>
+
+        <input
+          type="file"
+          accept=".json,application/json"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              onImport(file);
+            }
+            e.target.value = '';
+          }}
+        />
       </div>
 
       <button onClick={() => setIsMenuOpen(!isMenuOpen)}>

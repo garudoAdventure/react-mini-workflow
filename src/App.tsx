@@ -5,10 +5,11 @@ import Toolbar from './Components/Toolbar/Toolbar';
 import NodeConfigPanel from './Components/NodeConfigPanel/NodeConfigPanel';
 import { useCallback, useEffect, useState } from 'react';
 import { useWorkflowActions, useWorkflowData } from './hooks/useWorkflow';
+import { exportWorkflow, parseWorkflow } from './utils/workflowFile';
 
 function App() {
   const workflow = useWorkflowData();
-  const { deleteNode, undo, redo } = useWorkflowActions();
+  const { deleteNode, undo, redo, importWorkflow } = useWorkflowActions();
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const handleNodeDelete = useCallback((id: string) => {
@@ -67,6 +68,22 @@ function App() {
 
   }, [undo, redo]);
 
+  const handleExport = useCallback(() => {
+    exportWorkflow(workflow);
+  }, [workflow]);
+
+  const handleImport = useCallback(async (file: File) => {
+    try {
+      const json = await file.text();
+      const importedWorkflow = parseWorkflow(json);
+      importWorkflow(importedWorkflow);
+      setSelectedNodeId(null);
+      alert('Workflow imported successfully!');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to import workflow');
+    }
+  }, [importWorkflow]);
+
   return (
     <div className='app'>
       <Sidebar
@@ -75,7 +92,11 @@ function App() {
         onNodeDelete={ handleNodeDelete }
       />
       <main className="main">
-        <Toolbar nodeCount={nodeCount} />
+        <Toolbar
+          nodeCount={nodeCount}
+          onExport={handleExport}
+          onImport={handleImport}
+        />
         <div className="main-content">
           <Canvas
             selectedNodeId={selectedNodeId}
