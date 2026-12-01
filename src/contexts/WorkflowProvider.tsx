@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import type { WorkflowNode, WorkflowNodeUpdates } from "../types/workflow";
 import { WorkflowActionContext, WorkflowDataContext, type WorkflowState } from "./WorkflowContext";
+import { parseWorkflow } from "../utils/workflowFile";
 
 type HistoryState = {
   past: WorkflowState[];
@@ -88,28 +89,9 @@ function getInitHistoryState(): HistoryState {
       };
     }
 
-    const parsed = JSON.parse(saved);
-    if (
-      typeof parsed === 'object' &&
-      parsed !== null &&
-      'nodesById' in parsed &&
-      typeof parsed.nodesById === 'object' &&
-      parsed.nodesById !== null &&
-      'nodeIds' in parsed &&
-      Array.isArray(parsed.nodeIds) &&
-      'edges' in parsed &&
-      Array.isArray(parsed.edges)
-    ) {
-      return {
-        past: [],
-        present: parsed as WorkflowState,
-        future: []
-      };
-    }
-
     return {
       past: [],
-      present: initWorkFlow,
+      present: parseWorkflow(saved),
       future: []
     };
   } catch {
@@ -261,10 +243,15 @@ export function WorkflowProvider({children}: WorkflowProviderProps) {
   }, [commit]);
 
   const deleteEdge = useCallback((id: string) => {
-    commit(prev => ({
-      ...prev,
-      edges: prev.edges.filter(edge => edge.id !== id)
-    }));
+    commit(prev => {
+      const edgeExist = prev.edges.some(edge => edge.id === id);
+      if (!edgeExist) return prev;
+
+      return {
+        ...prev,
+        edges: prev.edges.filter(edge => edge.id !== id)
+      }
+    });
   }, [commit]);
 
   const importWorkflow = useCallback((workflow: WorkflowState) => {
