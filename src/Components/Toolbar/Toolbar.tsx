@@ -36,13 +36,17 @@ function Toolbar({ nodeCount, onExport, onImport } : ToolBarProps) {
           Redo
         </button>
 
-        <button onClick={onExport}>
+        <button
+          type="button" 
+          onClick={onExport}
+        >
           Export JSON
         </button>
 
         <input
           type="file"
           accept=".json,application/json"
+          aria-label="Import JSON file"
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (file) {
@@ -53,11 +57,16 @@ function Toolbar({ nodeCount, onExport, onImport } : ToolBarProps) {
         />
       </div>
 
-      <button onClick={() => setIsMenuOpen(!isMenuOpen)}>
+      <button 
+        type="button"
+        aria-expanded={isMenuOpen}
+        aria-controls="toolbar-menu"
+        onClick={() => setIsMenuOpen(prev => !prev)}
+      >
         { isMenuOpen ? 'closeMenu' : 'OpenMenu' }
       </button>
 
-      <div style={{ display: isMenuOpen ? 'block' : 'none' }}>
+      <div id="toolbar-menu" hidden={!isMenuOpen}>
         <Menu/>
       </div>
     </header>
