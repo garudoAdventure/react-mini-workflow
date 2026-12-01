@@ -5,7 +5,7 @@ interface NodeItemProps {
   id: string;
   name: string;
   isSelected: boolean;
-  onSelect: (name: string) => void;
+  onSelect: (id: string) => void;
 }
 
 function NodeItem({ id, name, isSelected, onSelect }: NodeItemProps) {
