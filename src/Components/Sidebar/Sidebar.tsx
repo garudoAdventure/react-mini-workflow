@@ -30,7 +30,10 @@ function Sidebar({selectedNode, onNodeSelect, onNodeDelete } : SidebarProps) {
                 isSelected={ selectedNode?.id === node.id }
                 onSelect={ onNodeSelect }
               />
-              <button type="button" className="delete-button"
+              <button
+                type="button"
+                className="delete-button"
+                aria-label={`Delete ${node.name}`}
                 onClick={() => onNodeDelete(node.id)}
               >
                 <svg
