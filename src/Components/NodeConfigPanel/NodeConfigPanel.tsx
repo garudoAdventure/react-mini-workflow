@@ -43,7 +43,7 @@ function NodeConfigPanel({ selectedNode }: NodeConfigPanelProps) {
   
   return(
     <section className="node-config-panel">
-      <h2>Node Configutation</h2>
+      <h2>Node Configuration</h2>
 
       <div className="form-group">
         <label>Node Name</label>
