@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: '/react-mini-workflow/',
   plugins: [react()],
   test: {
     globals: true,

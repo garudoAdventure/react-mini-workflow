@@ -90,7 +90,7 @@
 ### 1. 複製專案
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/garudoAdventure/react-mini-workflow.git
 cd mini-workflow-editor
 ```
 
