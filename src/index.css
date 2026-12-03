@@ -1,3 +1,36 @@
+:root {
+  /* 介面底色（中性深灰） */
+  --bg-app: #141416;
+  --bg-canvas: #1b1b1f;
+  --bg-panel: #202024;
+  --bg-elevated: #2a2a30;
+  --bg-input: #18181b;
+
+  /* 邊框 */
+  --border: #2f2f36;
+  --border-strong: #3d3d46;
+
+  /* 文字 */
+  --text: #ececf1;
+  --text-muted: #9b9ba6;
+  --text-faint: #6b6b76;
+
+  /* 強調色 */
+  --accent: #ff6d5a;
+  --accent-hover: #ff8574;
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans TC', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  color-scheme: dark;
+}
+
 #root {
   width: 100%;
   min-height: 100vh;

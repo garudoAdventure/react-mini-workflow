@@ -1,12 +1,12 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type CSSProperties } from 'react';
 import './Canvas.scss';
-import { Background, Controls, MiniMap, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type Node } from '@xyflow/react';
+import { Background, BackgroundVariant, Controls, MarkerType, MiniMap, ReactFlow, useEdgesState, useNodesState, type Connection, type Edge, type NodeTypes } from '@xyflow/react';
 import '@xyflow/react/dist/style.css'
 import { useWorkflowActions, useWorkflowData } from '../../hooks/useWorkflow';
+import FlowNode, { type FlowNodeType } from './FlowNode';
+import { getMethodColor } from './methodTheme';
 
-type FlowNodeData = {
-  label: string;
-}
+const nodeTypes: NodeTypes = { workflow: FlowNode };
 
 type CanvasProps = {
   selectedNodeId: string | null;
@@ -17,17 +17,18 @@ function Canvas({selectedNodeId, onNodeSelect}: CanvasProps) {
   const workflow = useWorkflowData();
   const { updateNode, addEdge, deleteEdge } = useWorkflowActions();
 
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node<FlowNodeData>>([]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNodeType>([]);
 
-  const initNodes = useMemo<Node<FlowNodeData>[]>(() => {
+  const initNodes = useMemo<FlowNodeType[]>(() => {
     return workflow.nodeIds.map(id => {
       const node = workflow.nodesById[id];
       return {
         id: node.id,
-        type: 'default',
+        type: 'workflow',
         position: node.position,
         data: {
-          label: node.name
+          label: node.name,
+          method: node.method,
         },
       }
     });
@@ -45,12 +46,19 @@ function Canvas({selectedNodeId, onNodeSelect}: CanvasProps) {
   }, [nodes, selectedNodeId]);
 
   const initEdges = useMemo<Edge[]>(() => {
-    return workflow.edges.map(edge => ({
-      id: edge.id,
-      source: edge.source,
-      target: edge.target
-    }));
-  }, [workflow.edges]);
+    return workflow.edges.map(edge => {
+      const color = getMethodColor(workflow.nodesById[edge.source]?.method);
+
+      return {
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        className: 'flow-edge',
+        style: { stroke: color, '--edge-color': color } as CSSProperties,
+        markerEnd: { type: MarkerType.ArrowClosed, color, width: 16, height: 16 },
+      };
+    });
+  }, [workflow.edges, workflow.nodesById]);
 
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
 
@@ -58,7 +66,7 @@ function Canvas({selectedNodeId, onNodeSelect}: CanvasProps) {
     setEdges(initEdges);
   }, [initEdges, setEdges]);
 
-  const handleNodeDragStop = (_e: MouseEvent | TouchEvent, node: Node<FlowNodeData>) => {
+  const handleNodeDragStop = (_e: MouseEvent | TouchEvent, node: FlowNodeType) => {
     updateNode(node.id, { position: node.position });
   };
 
@@ -74,6 +82,8 @@ function Canvas({selectedNodeId, onNodeSelect}: CanvasProps) {
       <ReactFlow
         nodes={displayNodes}
         edges={edges}
+        nodeTypes={nodeTypes}
+        forceColorMode="dark"
         deleteKeyCode={['Backspace', 'Delete']}
         onNodesChange={onNodesChange}
         onNodeDragStop={handleNodeDragStop}
@@ -88,9 +98,15 @@ function Canvas({selectedNodeId, onNodeSelect}: CanvasProps) {
         }}
         fitView
       >
-        <Background></Background>
-        <Controls></Controls>
-        <MiniMap></MiniMap>
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.4} color="#3a3a42" />
+        <Controls showInteractive={false} />
+        <MiniMap
+          pannable
+          zoomable
+          nodeColor={(node) => getMethodColor((node as FlowNodeType).data?.method)}
+          nodeBorderRadius={6}
+          maskColor="rgba(10, 10, 12, 0.65)"
+        />
       </ReactFlow>
     </section>
   )

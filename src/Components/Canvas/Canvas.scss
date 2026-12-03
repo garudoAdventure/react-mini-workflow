@@ -4,4 +4,158 @@
   min-height: 500px;
   height: 100%;
   position: relative;
+
+  /* React Flow 主題變數覆寫 */
+  .react-flow {
+    --xy-background-color: var(--bg-canvas);
+    --xy-handle-background-color: #6b6b76;
+    --xy-handle-border-color: var(--bg-canvas);
+    --xy-connectionline-stroke: #8b8b96;
+    --xy-connectionline-stroke-width: 2;
+    --xy-controls-button-background-color: var(--bg-elevated);
+    --xy-controls-button-background-color-hover: #34343c;
+    --xy-controls-button-color: var(--text-muted);
+    --xy-controls-button-color-hover: var(--text);
+    --xy-controls-button-border-color: var(--border);
+    --xy-controls-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --xy-minimap-background-color: var(--bg-panel);
+    --xy-attribution-background-color: transparent;
+
+    font-family: var(--font-sans);
+  }
+
+  /* 自訂節點外框不要 React Flow 預設樣式 */
+  .react-flow__node-workflow {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+
+  /* ---------- 連線 ---------- */
+  .flow-edge .react-flow__edge-path {
+    stroke-width: 2;
+    filter: drop-shadow(0 0 4px var(--edge-color));
+    transition: stroke-width 0.15s ease;
+  }
+
+  .flow-edge:hover .react-flow__edge-path,
+  .flow-edge.selected .react-flow__edge-path {
+    stroke-width: 3;
+    filter: drop-shadow(0 0 8px var(--edge-color));
+  }
+
+  /* ---------- 控制列 / 小地圖 ---------- */
+  .react-flow__controls {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .react-flow__minimap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .react-flow__attribution a {
+    color: var(--text-faint);
+  }
+}
+
+/* ---------- 節點 ---------- */
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 120px;
+
+  &__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    width: 68px;
+    height: 68px;
+    box-sizing: border-box;
+
+    border: 1.5px solid color-mix(in srgb, var(--accent) 70%, transparent);
+    border-radius: 12px;
+    background: linear-gradient(160deg, #2c2c33 0%, #222227 100%);
+
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.4),
+      0 0 18px color-mix(in srgb, var(--accent) 22%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.15s ease;
+  }
+
+  &:hover &__card {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.4),
+      0 0 26px color-mix(in srgb, var(--accent) 38%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  &.is-selected &__card {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent),
+      0 0 30px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  &__icon {
+    width: 26px;
+    height: 26px;
+    color: var(--accent);
+  }
+
+  &__badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+
+  &__label {
+    margin-top: 8px;
+    max-width: 100%;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__sub {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* 連接點：小灰方塊，hover 時亮起 */
+  .react-flow__handle {
+    width: 8px;
+    height: 12px;
+    border: 2px solid var(--bg-canvas);
+    border-radius: 3px;
+    background: #6b6b76;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: var(--accent);
+    }
+  }
 }

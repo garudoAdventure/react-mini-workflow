@@ -1,21 +1,21 @@
 .toolbar-menu {
   position: absolute;
   top: calc(100% + 8px);
-  right: 24px;
+  right: 20px;
   z-index: 100;
 
   min-width: 180px;
-  padding: 16px;
+  padding: 14px;
   box-sizing: border-box;
 
-  background: #29293d;
-  border: 1px solid #41415a;
-  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
 
-  color: #e2e2ef;
+  color: var(--text);
   font-size: 13px;
 
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 
   animation: menu-fade-in 0.2s ease-out;
 }
