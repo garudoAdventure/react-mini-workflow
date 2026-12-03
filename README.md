@@ -1,5 +1,9 @@
 # Mini Workflow Editor
 
+[線上 Demo](https://garudoadventure.github.io/react-mini-workflow/)
+
+[GitHub Repository](https://github.com/garudoAdventure/react-mini-workflow)
+
 一個使用 React 與 TypeScript 開發的視覺化工作流程編輯器，設計概念參考 n8n 等節點式自動化工具。
 
 使用者可以透過視覺化畫布建立、編輯及管理工作流程，利用節點之間的連線定義流程關係，並透過設定面板配置 API Request。
@@ -57,17 +61,8 @@
 
 ## 專案畫面
 
-### 工作流程編輯畫布
-
-<!-- 請放入 Canvas 畫面截圖 -->
-
-### 節點設定面板
-
-<!-- 請放入 Node Configuration 畫面截圖 -->
-
-### 工作流程編輯與連線
-
-<!-- 請放入節點連線畫面截圖 -->
+### 工作流程畫布
+![Workflow Canvas](public/screenshots/workflow-canvas.png)
 
 ## 專案技術重點
 
@@ -123,13 +118,6 @@ npm run build
 ```bash
 npm run preview
 ```
-
-## 未來規劃
-
-- 增加更多類型的 Workflow Nodes。
-- 擴充節點設定與流程驗證功能。
-- 優化整體操作體驗與介面設計。
-- 持續提升測試覆蓋率與程式碼品質。
 
 ## 專案目的
 
