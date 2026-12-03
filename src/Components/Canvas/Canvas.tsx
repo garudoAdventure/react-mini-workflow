@@ -58,7 +58,7 @@ function Canvas({selectedNodeId, onNodeSelect}: CanvasProps) {
     setEdges(initEdges);
   }, [initEdges, setEdges]);
 
-  const handleNodeDragStop = (e: MouseEvent | TouchEvent, node: Node<FlowNodeData>) => {
+  const handleNodeDragStop = (_e: MouseEvent | TouchEvent, node: Node<FlowNodeData>) => {
     updateNode(node.id, { position: node.position });
   };
 
@@ -77,7 +77,7 @@ function Canvas({selectedNodeId, onNodeSelect}: CanvasProps) {
         deleteKeyCode={['Backspace', 'Delete']}
         onNodesChange={onNodesChange}
         onNodeDragStop={handleNodeDragStop}
-        onNodeClick={(e, node) => onNodeSelect(node.id)}
+        onNodeClick={(_e, node) => onNodeSelect(node.id)}
         onPaneClick={() => onNodeSelect(null)}
         onConnect={handleConnect}
         onEdgesChange={onEdgesChange}
