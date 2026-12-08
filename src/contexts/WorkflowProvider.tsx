@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import type { WorkflowNode, WorkflowNodeUpdates } from "../types/workflow";
 import { WorkflowActionContext, WorkflowDataContext, type WorkflowState } from "./WorkflowContext";
 import { parseWorkflow } from "../utils/workflowFile";
+import { initWorkFlow } from "../store/initialWorkflow";
 
 type HistoryState = {
   past: WorkflowState[];
@@ -11,69 +12,6 @@ type HistoryState = {
 
 type WorkflowProviderProps = {
   children: ReactNode;
-};
-
-const initWorkFlow: WorkflowState = {
-  nodesById: {
-    '1': {
-      id: '1',
-      name: 'Start',
-      description: 'Workflow entry point',
-      method: 'GET',
-      position: { x: 100, y: 100 },
-      config: {
-        url: '',
-        headers: {
-          contentType: 'application/json',
-          authorization: '',
-        },
-      },
-    },
-    '2': {
-      id: '2',
-      name: 'API Request',
-      description: 'Fetch user data',
-      method: 'GET',
-      position: { x: 400, y: 100 },
-      config: {
-        url: 'https://api.example.com/users',
-        headers: {
-          contentType: 'application/json',
-          authorization: 'Bearer token',
-        },
-      },
-    },
-    '3': {
-      id: '3',
-      name: 'Condition',
-      description: 'Check condition',
-      method: 'GET',
-      position: { x: 700, y: 100 },
-      config: {
-        url: 'https://api.example.com/users',
-        headers: {
-          contentType: 'application/json',
-          authorization: 'Bearer token',
-        },
-      },
-    },
-    '4': {
-      id: '4',
-      name: 'Notification',
-      description: 'Send notification',
-      method: 'GET',
-      position: { x: 1000, y: 100 },
-      config: {
-        url: 'https://api.example.com/users',
-        headers: {
-          contentType: 'application/json',
-          authorization: 'Bearer token',
-        },
-      },
-    }
-  },
-  nodeIds: ['1', '2', '3', '4'],
-  edges: []
 };
 
 const STORAGE_KEY = 'mini-workflow-editor';
