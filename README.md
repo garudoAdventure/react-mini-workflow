@@ -25,11 +25,11 @@
 - 支援取消執行中的 Request。
 
 ### 3. 工作流程狀態管理
-- 使用 React Context 集中管理工作流程狀態。
-- 將資料狀態與操作方法分離管理。
-- 支援 Undo / Redo。
+- 使用 Redux Toolkit 集中管理工作流程狀態。
+- 透過自訂 Hooks 將資料讀取與操作方法分離，元件不需直接接觸 Store。
+- 以自製的 Higher-Order Reducer 支援 Undo / Redo。
 - 支援鍵盤快捷鍵操作 Undo / Redo。
-- 使用 LocalStorage 自動保存工作流程。
+- 透過 Store 訂閱，在狀態變更時自動保存至 LocalStorage。
 - 重新開啟頁面時還原先前保存的工作流程。
 
 ### 4. JSON 匯入與匯出
@@ -41,8 +41,8 @@
 ### 5. 自動化測試
 - 使用 Vitest 建立測試環境。
 - 使用 React Testing Library 測試元件互動。
-- 測試 Workflow Provider 的狀態更新與操作。
-- 測試 Undo / Redo 邏輯。
+- 依模組拆分測試：Slice Reducers、Undo / Redo Reducer、LocalStorage 持久化。
+- 使用 `renderWithStore` 輔助函式，為每個元件測試建立獨立的 Store。
 - 測試 JSON 匯入與資料驗證。
 
 ## 使用技術
@@ -53,7 +53,7 @@
 | 程式語言 | TypeScript |
 | 開發工具 | Vite |
 | 流程畫布 | @xyflow/react |
-| 狀態管理 | React Context、React Hooks |
+| 狀態管理 | Redux Toolkit、React Redux |
 | 樣式 | SCSS |
 | 單元測試 | Vitest |
 | 元件測試 | React Testing Library |
@@ -68,12 +68,53 @@
 
 本專案除了實作基本的 CRUD 功能，也著重於 React 前端架構與狀態管理的設計。
 
-- **React Context 架構設計：** 將 Workflow Data 與 Workflow Actions 分離，降低不必要的元件重新渲染。
+- **Redux Toolkit 狀態管理：** 使用 `createSlice` 定義工作流程的 Reducers，搭配 Immer 以可變寫法產生不可變狀態；透過 `prepare` callback 產生節點與連線 ID，讓 Reducer 保持純函式。
+- **Undo / Redo Higher-Order Reducer：** 以 `undoable()` 包裝 Workflow Reducer，自動記錄 Past、Present、Future 歷史狀態；狀態未改變的 Action 不會寫入歷史紀錄。
 - **自訂 Hooks：** 將 API Request 邏輯抽離成可重複使用的 Hook，並使用 AbortController 管理請求取消。
-- **Undo / Redo：** 使用 Past、Present、Future 歷史狀態結構實作操作紀錄與還原功能。
-- **資料持久化：** 使用 LocalStorage 保存工作流程，並在應用程式初始化時還原資料。
+- **型別安全的 Hooks：** 使用 `useDispatch.withTypes` / `useSelector.withTypes` 建立 `useAppDispatch`、`useAppSelector`。
+- **資料持久化：** 以 `preloadedState` 在建立 Store 時從 LocalStorage 還原資料，並透過 `store.subscribe` 僅在工作流程內容變更時寫回。
 - **資料驗證：** JSON 匯入時進行 Runtime Validation，確保資料符合工作流程結構。
 - **自動化測試：** 使用 Vitest 與 React Testing Library 驗證元件互動、狀態管理及資料處理邏輯。
+
+## Redux 架構
+
+```
+src/
+├── store/
+│   ├── store.ts           # 建立 Store（makeStore）、型別定義、LocalStorage 訂閱
+│   ├── workflowSlice.ts   # 節點與連線的 Reducers / Actions
+│   ├── undoable.ts        # Undo / Redo Higher-Order Reducer
+│   ├── persistence.ts     # LocalStorage 讀取與寫入
+│   └── initialWorkflow.ts # 預設工作流程資料
+├── hooks/
+│   ├── hook.ts            # useAppDispatch、useAppSelector
+│   └── useWorkflow.ts     # useWorkflowData、useWorkflowActions
+└── test/
+    └── renderWithStore.tsx # 測試用 Store 與 Provider 包裝
+```
+
+State 結構如下，`workflow` 由 `undoable()` 包裝，實際的工作流程資料位於 `present`：
+
+```ts
+{
+  workflow: {
+    past: WorkflowState[];
+    present: {
+      nodesById: Record<string, WorkflowNode>;
+      nodeIds: string[];
+      edges: WorkflowEdge[];
+    };
+    future: WorkflowState[];
+  }
+}
+```
+
+資料流程：
+
+1. 元件透過 `useWorkflowActions()` 呼叫操作（例如 `addNode`），內部 dispatch 對應的 Action。
+2. `undoable()` 將 Action 交給 `workflowSlice` 處理；若狀態有改變，便把舊的 `present` 推入 `past`。
+3. 元件透過 `useWorkflowData()` 取得最新狀態並重新渲染。
+4. `store.subscribe` 偵測到 `present` 改變後，將工作流程寫入 LocalStorage。
 
 ## 環境需求
 
@@ -121,4 +162,4 @@ npm run preview
 
 ## 專案目的
 
-透過實作節點式工作流程編輯器，深入學習 React 元件設計、狀態管理、效能優化、自訂 Hooks、非同步操作與自動化測試，並將完整的前端開發流程整合成可展示的作品集專案。
+透過實作節點式工作流程編輯器，深入學習 React 元件設計、狀態管理（從 React Context 重構為 Redux Toolkit）、效能優化、自訂 Hooks、非同步操作與自動化測試，並將完整的前端開發流程整合成可展示的作品集專案。
