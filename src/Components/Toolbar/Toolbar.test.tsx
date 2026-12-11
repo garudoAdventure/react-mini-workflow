@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { WorkflowProvider } from "../../contexts/WorkflowProvider";
+import { fireEvent, screen } from "@testing-library/react";
 import Toolbar from "./Toolbar";
 import { useWorkflowActions } from "../../hooks/useWorkflow";
+import { renderWithStore } from "../../test/renderWithStore";
 
 function renderToolbar() {
-  return render(
-    <WorkflowProvider>
-      <Toolbar 
-        nodeCount={4}
-        onExport={vi.fn()}
-        onImport={vi.fn()}
-      />
-    </WorkflowProvider>
+  return renderWithStore(
+    <Toolbar 
+      nodeCount={4}
+      onExport={vi.fn()}
+      onImport={vi.fn()}
+    />
   )
 }
 
@@ -47,11 +45,7 @@ describe('Toolbar', () => {
   });
 
   it('should enable Undo after adding a node', () => {
-    render(
-      <WorkflowProvider>
-        <TestToolbar/>
-      </WorkflowProvider>
-    );
+    renderWithStore(<TestToolbar/>);
 
     const undoButton = screen.getByRole('button', { name: 'Undo' });
     expect(undoButton).toBeDisabled();
@@ -61,11 +55,7 @@ describe('Toolbar', () => {
   });
 
   it('should enable Redo after clicking Undo', () => {
-    render(
-      <WorkflowProvider>
-        <TestToolbar/>
-      </WorkflowProvider>
-    );
+    renderWithStore(<TestToolbar/>);
 
     fireEvent.click(screen.getByRole('button', { name: 'Add Node' }));
     
@@ -87,14 +77,12 @@ describe('Toolbar', () => {
   it('should call onExport when clicking Export JSON', () => {
     const onExport = vi.fn();
     
-    render(
-      <WorkflowProvider>
-        <Toolbar
-          nodeCount={4}
-          onExport={onExport}
-          onImport={vi.fn()}
-        />
-      </WorkflowProvider>
+    renderWithStore(
+      <Toolbar
+        nodeCount={4}
+        onExport={onExport}
+        onImport={vi.fn()}
+      />
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Export JSON' }));
@@ -104,14 +92,12 @@ describe('Toolbar', () => {
   it('should call onImport when selecting a JSON file', () => {
     const onImport = vi.fn();
     
-    render(
-      <WorkflowProvider>
-        <Toolbar
-          nodeCount={4}
-          onExport={vi.fn()}
-          onImport={onImport}
-        />
-      </WorkflowProvider>
+    renderWithStore(
+      <Toolbar
+        nodeCount={4}
+        onExport={vi.fn()}
+        onImport={onImport}
+      />
     );
 
     const file = new File(
@@ -134,14 +120,12 @@ describe('Toolbar', () => {
   it('should not call onImport when no file is selected', () => {
     const onImport = vi.fn();
     
-    render(
-      <WorkflowProvider>
-        <Toolbar
-          nodeCount={4}
-          onExport={vi.fn()}
-          onImport={onImport}
-        />
-      </WorkflowProvider>
+    renderWithStore(
+      <Toolbar
+        nodeCount={4}
+        onExport={vi.fn()}
+        onImport={onImport}
+      />
     );
 
     const fileInput = screen.getByLabelText('Import JSON file');

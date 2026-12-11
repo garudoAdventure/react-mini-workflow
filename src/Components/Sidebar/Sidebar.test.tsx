@@ -1,20 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { WorkflowProvider } from "../../contexts/WorkflowProvider";
 import Sidebar from "./Sidebar";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithStore } from "../../test/renderWithStore";
 
 function renderSidebar() {
   const onNodeSelect = vi.fn();
   const onNodeDelete = vi.fn();
 
-  const view = render(
-    <WorkflowProvider>
-      <Sidebar
-        selectedNode={null}
-        onNodeSelect={onNodeSelect}
-        onNodeDelete={onNodeDelete}
-      />
-    </WorkflowProvider>
+  const view = renderWithStore(
+    <Sidebar
+      selectedNode={null}
+      onNodeSelect={onNodeSelect}
+      onNodeDelete={onNodeDelete}
+    />
   );
 
   return {
@@ -80,14 +78,12 @@ describe('Sidebar', () => {
       },
     };
     
-    render(
-      <WorkflowProvider>
-        <Sidebar
-          selectedNode={selectedNode}
-          onNodeSelect={vi.fn()}
-          onNodeDelete={vi.fn()}
-        />
-      </WorkflowProvider>
+    renderWithStore(
+      <Sidebar
+        selectedNode={selectedNode}
+        onNodeSelect={vi.fn()}
+        onNodeDelete={vi.fn()}
+      />
     );
 
     expect(screen.getByText('Selected Node')).toBeInTheDocument();

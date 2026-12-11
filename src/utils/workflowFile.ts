@@ -1,4 +1,4 @@
-import type { WorkflowState } from "../contexts/WorkflowContext";
+import type { WorkflowState } from "../types/workflow";
 import type { WorkflowEdge, WorkflowNode } from "../types/workflow";
 
 export function exportWorkflow(workflow: WorkflowState) {

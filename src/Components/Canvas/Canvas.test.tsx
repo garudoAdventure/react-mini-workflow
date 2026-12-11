@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { WorkflowProvider } from "../../contexts/WorkflowProvider";
 import Canvas from "./Canvas";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { useWorkflowActions, useWorkflowData } from "../../hooks/useWorkflow";
 import { useEffect } from "react";
+import { renderWithStore } from "../../test/renderWithStore";
 
 vi.mock('@xyflow/react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@xyflow/react')>();
@@ -84,13 +84,11 @@ function WorkflowStateViewer() {
 
 function renderCanvas() {
   const onNodeSelect = vi.fn();
-  const view = render(
-    <WorkflowProvider>
-      <Canvas
-        selectedNodeId={null}
-        onNodeSelect={onNodeSelect}
-      />
-    </WorkflowProvider>
+  const view = renderWithStore(
+    <Canvas
+      selectedNodeId={null}
+      onNodeSelect={onNodeSelect}
+    />
   );
 
   return {
@@ -131,14 +129,14 @@ describe('Canvas', () => {
   });
 
   it('should render all workflow edges', () => {
-    render(
-      <WorkflowProvider>
+    renderWithStore(
+      <>
         <AddTestEdge/>
         <Canvas
           selectedNodeId={null}
           onNodeSelect={vi.fn()}
         />
-      </WorkflowProvider>
+      </>
     );
 
     expect(screen.getByText(/^Edge:/)).toBeInTheDocument();
@@ -161,14 +159,14 @@ describe('Canvas', () => {
   });
 
   it('should delete an edge when onEdgesDelete is triggered', async () => {
-    render(
-      <WorkflowProvider>
+    renderWithStore(
+      <>
         <AddTestEdge/>
         <Canvas
           selectedNodeId={null}
           onNodeSelect={vi.fn()}
         />
-      </WorkflowProvider>
+      </>
     );
 
     const edge = await screen.findByText(/^Edge:/);
@@ -180,14 +178,14 @@ describe('Canvas', () => {
   });
 
   it('should update node postion after dragging', async () => {
-    render(
-      <WorkflowProvider>
+    renderWithStore(
+      <>
         <Canvas
           selectedNodeId={null}
           onNodeSelect={vi.fn()}
         />
         <WorkflowStateViewer/>
-      </WorkflowProvider>
+      </>
     );
 
     fireEvent.click(screen.getByRole('button', {name: 'Drag Node'}));

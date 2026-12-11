@@ -1,4 +1,4 @@
-import type { WorkflowState } from "../contexts/WorkflowContext";
+import type { WorkflowState } from "../types/workflow";
 
 export const initWorkFlow: WorkflowState = {
   nodesById: {

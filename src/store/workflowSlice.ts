@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { WorkflowState } from "../contexts/WorkflowContext";
+import type { WorkflowState } from "../types/workflow";
 import { initWorkFlow } from "./initialWorkflow";
 import type { WorkflowEdge, WorkflowNode, WorkflowNodeUpdates } from "../types/workflow";
 

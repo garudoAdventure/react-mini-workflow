@@ -1,8 +1,8 @@
-import type { WorkflowState } from "../contexts/WorkflowContext";
+import type { WorkflowState } from "../types/workflow";
 import { parseWorkflow } from "../utils/workflowFile";
 import { initWorkFlow } from "./initialWorkflow";
 
-const STORAGE_KEY = 'mini-workflow-editor';
+export const STORAGE_KEY = 'mini-workflow-editor';
 
 export function loadWorkflow(): WorkflowState {
   try {

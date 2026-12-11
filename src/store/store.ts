@@ -1,16 +1,29 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import workflowReducer from "./workflowSlice";
 import { undoable } from "./undoable";
 import { loadWorkflow, saveWorkflow } from "./persistence";
 
-export const store = configureStore({
-  reducer: { workflow: undoable(workflowReducer) },
-  preloadedState: {
-    workflow: {
-      past: [],
-      present: loadWorkflow(),
-      future: []
-    }
+const rootReducer = combineReducers({
+  workflow: undoable(workflowReducer),
+});
+
+export type RootState = ReturnType<typeof rootReducer>;
+
+export function makeStore(preloadedState?: Partial<RootState>) {
+  return configureStore({
+    reducer: rootReducer,
+    preloadedState
+  });
+}
+
+export type AppStore = ReturnType<typeof makeStore>;
+export type AppDispatch = AppStore["dispatch"];
+
+export const store = makeStore({
+  workflow: {
+    past: [],
+    present: loadWorkflow(),
+    future: []
   }
 });
 
@@ -23,6 +36,3 @@ store.subscribe(() => {
   lastSaved = present;
   saveWorkflow(lastSaved);
 });
-
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;

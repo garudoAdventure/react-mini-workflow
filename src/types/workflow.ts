@@ -39,3 +39,9 @@ export type WorkflowNodeUpdates = {
     };
   }
 };
+
+export type WorkflowState = {
+  nodesById: Record<string, WorkflowNode>;
+  nodeIds: string[];
+  edges: WorkflowEdge[];
+};

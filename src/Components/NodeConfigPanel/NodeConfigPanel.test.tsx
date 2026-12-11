@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { WorkflowProvider } from "../../contexts/WorkflowProvider";
+import { fireEvent, screen } from "@testing-library/react";
 import NodeConfigPanel from "./NodeConfigPanel";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useWorkflowData } from "../../hooks/useWorkflow";
 import { useApiRequest } from "../../hooks/useApiRequest";
 import { useState } from "react";
+import { renderWithStore } from "../../test/renderWithStore";
 
 vi.mock('../../hooks/useApiRequest', () => ({
   useApiRequest: vi.fn()
@@ -70,12 +70,10 @@ function WorkflowStateViewer() {
 }
 
 function renderPanel() {
-  return render(
-    <WorkflowProvider>
-      <NodeConfigPanel
-        selectedNode={null}
-      />
-    </WorkflowProvider>
+  return renderWithStore(
+    <NodeConfigPanel
+      selectedNode={null}
+    />
   );
 }
 
@@ -104,11 +102,7 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should display selected node information', () => {
-    render(
-      <WorkflowProvider>
-        <PanelWithInitNode />
-      </WorkflowProvider>
-    );
+    renderWithStore(<PanelWithInitNode />);
 
     expect(screen.getByText('Node Configuration')).toBeInTheDocument();
     expect(screen.getByDisplayValue('Start')).toBeInTheDocument();
@@ -117,11 +111,11 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should update node name when input changes', () => {
-    render(
-      <WorkflowProvider>
+    renderWithStore(
+      <>
         <PanelWithInitNode />
         <WorkflowStateViewer />
-      </WorkflowProvider>
+      </>
     );
 
     const nameInput = screen.getByDisplayValue('Start');
@@ -132,11 +126,11 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should update HTTP method when select changes', () => {
-    render(
-      <WorkflowProvider>
+    renderWithStore(
+      <>
         <PanelWithInitNode />
         <WorkflowStateViewer />
-      </WorkflowProvider>
+      </>
     );
 
     const methodSelect = screen.getAllByRole('combobox')[0];
@@ -148,11 +142,11 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should update URL method when input changes', () => {
-    render(
-      <WorkflowProvider>
+    renderWithStore(
+      <>
         <PanelWithInitNode />
         <WorkflowStateViewer />
-      </WorkflowProvider>
+      </>
     );
 
     const urlInput = screen.getByPlaceholderText('https://api.example.com');
@@ -163,11 +157,11 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should update Content type without losing Authorization', () => {
-    render(
-      <WorkflowProvider>
+    renderWithStore(
+      <>
         <PanelWithInitNode />
         <WorkflowStateViewer />
-      </WorkflowProvider>
+      </>
     );
 
     const contentTypeSelect = screen.getAllByRole('combobox')[1];
@@ -179,11 +173,7 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should call excute with selected node configuration', () => {
-    render(
-      <WorkflowProvider>
-        <PanelWithApiNode />
-      </WorkflowProvider>
-    );
+    renderWithStore(<PanelWithApiNode />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Test Request' }));
 
@@ -205,11 +195,7 @@ describe('NodeConfigPanel', () => {
       reset: mockReset
     });
     
-    render(
-      <WorkflowProvider>
-        <PanelWithApiNode />
-      </WorkflowProvider>
-    );
+    renderWithStore(<PanelWithApiNode />);
 
     const requestButton = screen.getByRole('button', { name: 'Sending...' });
 
@@ -227,11 +213,7 @@ describe('NodeConfigPanel', () => {
       reset: mockReset
     });
 
-    render(
-      <WorkflowProvider>
-        <PanelWithApiNode />
-      </WorkflowProvider>
-    );
+    renderWithStore(<PanelWithApiNode />);
 
     expect(screen.getByText('Error: Network Error')).toBeInTheDocument();
   });
@@ -249,11 +231,7 @@ describe('NodeConfigPanel', () => {
       reset: mockReset
     });
 
-    render(
-      <WorkflowProvider>
-        <PanelWithApiNode />
-      </WorkflowProvider>
-    );
+    renderWithStore(<PanelWithApiNode />);
 
     expect(screen.getByText(/"id": 1/)).toBeInTheDocument();
     expect(screen.getByText(/"name": "Test"/)).toBeInTheDocument();
@@ -269,11 +247,7 @@ describe('NodeConfigPanel', () => {
       reset: mockReset
     });
 
-    render(
-      <WorkflowProvider>
-        <PanelWithApiNode />
-      </WorkflowProvider>
-    );
+    renderWithStore(<PanelWithApiNode />);
 
     fireEvent.click(screen.getByRole('button', {name: 'Cancel Request'}));
 
@@ -281,11 +255,7 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should call reset when Reset button is clicked', () => {
-    render(
-      <WorkflowProvider>
-        <PanelWithApiNode />
-      </WorkflowProvider>
-    );
+    renderWithStore(<PanelWithApiNode />);
 
     mockReset.mockClear();
 
@@ -295,11 +265,7 @@ describe('NodeConfigPanel', () => {
   });
 
   it('should reset API state when selected node changes', () => {
-    render(
-      <WorkflowProvider>
-        <SwitchablePanel />
-      </WorkflowProvider>
-    );
+    renderWithStore(<SwitchablePanel />);
 
     mockReset.mockClear();
 

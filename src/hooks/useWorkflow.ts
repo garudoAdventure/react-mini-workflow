@@ -1,4 +1,4 @@
-import { type WorkflowState } from "../contexts/WorkflowContext";
+import { type WorkflowState } from "../types/workflow";
 import { useAppDispatch, useAppSelector } from "./hook";
 import { addNode, deleteNode, updateNode, addEdge, deleteEdge, importWorkflow } from "../store/workflowSlice";
 import type { WorkflowNodeUpdates } from "../types/workflow";
